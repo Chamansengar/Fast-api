@@ -1,5 +1,7 @@
 from fastapi import FastAPI , Request
 from mockData import products
+from dtos import productDTO
+
 
 app = FastAPI()
 
@@ -39,4 +41,34 @@ def greet(request: Request):
     return {
         "greet": f"Hello {query_params.get('name')} , age {query_params.get('age')}"
     }
-    
+
+
+## Http methods get put post delete patch
+
+## POST method 
+
+@app.post("/create_product")
+def add_product(product_data: productDTO):
+
+    product_data = product_data.model_dump()
+    print(product_data)
+    products.append(product_data)
+    return {"message": "Product added successfully","data": product_data}
+
+## put method
+@app.put("/update_product/{product_id}")
+def update_product(product_id:int , product_data:productDTO):
+
+    for index , oneproduct in enumerate(products):
+        if oneproduct["id"] == product_id:
+            products[index] = product_data.model_dump()
+            return {"message": "Product updated successfully","data": product_data}
+    return {"message": "Product not found","data": product_data}
+
+@app.delete("/delete_product/{product_id}")
+def delete_product(product_id:int):
+    for index , oneproduct in enumerate(products):
+        if oneproduct["id"] == product_id:
+            deleted_product = products.pop(index)
+            return {"message": "Product deleted successfully","data": deleted_product}
+    return {"message": "Product not found","data": deleted_product}
